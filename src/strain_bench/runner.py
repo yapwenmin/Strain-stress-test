@@ -58,8 +58,9 @@ def evaluate_molecule(method: LoadedMethod, molecule: MoleculeSet) -> pd.DataFra
 
     total, elapsed = np.empty(n), np.empty(n)
     members: list[np.ndarray] = []
-    # One untimed call, so allocation and graph building do not count.
-    run_ase(calculator, Atoms(molecule.numbers, molecule.positions[0]))
+    # One untimed call, so allocation and graph building do not count. It uses the
+    # last geometry, because ASE would answer a repeat of the first from its cache.
+    run_ase(calculator, Atoms(molecule.numbers, molecule.positions[-1]))
     for index, positions in enumerate(molecule.positions):
         atoms = Atoms(molecule.numbers, positions)
         start = time.perf_counter()
