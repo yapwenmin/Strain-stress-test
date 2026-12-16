@@ -1,0 +1,19 @@
+# Same versions as core.txt, from conda-forge, which has tblite for Windows.
+name: strain-bench
+channels:
+  - conda-forge
+  - nodefaults
+dependencies:
+  - python=3.12
+  - ase=3.30.0
+  - matplotlib-base=3.11.2
+  - mypy=2.4.1
+  - numpy=2.5.5
+  - openpyxl=3.1.5
+  - pandas=3.1.2
+  - pyarrow=26.0.1
+  - pytest=9.2.0
+  - rdkit=2026.9.3
+  - ruff=0.17.7
+  - scipy=1.18.1
+  - tblite-python=0.8.0
