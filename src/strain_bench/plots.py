@@ -199,6 +199,7 @@ def speed_accuracy(overall: pd.DataFrame, order: list[str], path: Path) -> None:
         ax.set_xscale("log")
         ax.set_yscale("log")
         ax.set_xlim(table["time_ms"].min() / 2, table["time_ms"].max() * 8)
+        ax.set_xticks([1, 10, 100, 1000], ["1", "10", "100", "1000"])
         ax.set_yticks([2, 5, 10, 20, 50], ["2", "5", "10", "20", "50"])
         ax.yaxis.set_minor_locator(mpl.ticker.NullLocator())
         ax.set_xlabel("Median time per conformer (ms, laptop CPU)")
