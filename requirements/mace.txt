@@ -39,7 +39,7 @@ scipy==1.18.1
 setuptools==78.1.0
 smmap==5.0.3
 sympy==1.14.0
-torch==2.16.0+cpu
+torch==2.15.0+cpu
 torch-ema==0.3
 torchmetrics==1.9.0
 tqdm==4.70.2
