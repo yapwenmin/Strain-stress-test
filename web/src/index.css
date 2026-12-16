@@ -1,0 +1,79 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Instrument Sans Variable", system-ui, sans-serif;
+  --color-page: light-dark(#ffffff, #0d1117);
+  --color-panel: light-dark(#f2f4f7, #161c26);
+  --color-ink: light-dark(#111827, #eef1f6);
+  --color-muted: light-dark(#566072, #9aa5b8);
+  --color-rule: light-dark(#dde2ea, #29313f);
+  --color-stage: #101a2b;
+  --color-strain: #ffb13b;
+  --color-warn: light-dark(#8a5300, #ffc46b);
+  --color-warn-bg: light-dark(#ffe9c2, #3d2c0c);
+  --color-bad: light-dark(#a3161f, #ff9a94);
+  --color-bad-bg: light-dark(#ffdcd9, #431619);
+}
+
+:root {
+  color-scheme: light dark;
+}
+
+body {
+  background: var(--color-page);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  overflow-x: clip;
+}
+
+h1,
+h2 {
+  font-stretch: 85%;
+  text-wrap: balance;
+}
+
+:focus-visible {
+  outline: 3px solid #2e99fe;
+  outline-offset: 2px;
+}
+
+/* Torsion slider: large thumb, full-height hit area. */
+.torsion {
+  appearance: none;
+  width: 100%;
+  height: 44px;
+  background: transparent;
+  cursor: grab;
+  touch-action: pan-y;
+}
+.torsion:active {
+  cursor: grabbing;
+}
+.torsion::-webkit-slider-runnable-track {
+  height: 6px;
+  border-radius: 3px;
+  background: #3a4a66;
+}
+.torsion::-moz-range-track {
+  height: 6px;
+  border-radius: 3px;
+  background: #3a4a66;
+}
+.torsion::-webkit-slider-thumb {
+  appearance: none;
+  width: 28px;
+  height: 28px;
+  margin-top: -11px;
+  border-radius: 50%;
+  border: 4px solid #101a2b;
+  background: var(--color-strain);
+  box-shadow: 0 0 0 2px var(--color-strain);
+}
+.torsion::-moz-range-thumb {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 4px solid #101a2b;
+  background: var(--color-strain);
+  box-shadow: 0 0 0 2px var(--color-strain);
+}
