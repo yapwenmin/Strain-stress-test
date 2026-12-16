@@ -57,3 +57,9 @@ disallow_untyped_defs = true
 warn_unused_ignores = true
 ignore_missing_imports = true
 exclude = ["\\.envs"]
+
+# RDKit's bundled stubs contain syntax errors that stop mypy.
+[[tool.mypy.overrides]]
+module = ["rdkit.*", "rdkit-stubs.*"]
+follow_imports = "skip"
+follow_imports_for_stubs = true

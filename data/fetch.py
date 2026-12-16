@@ -7,7 +7,6 @@ Nothing here is committed: the files belong to their publishers. See
 from __future__ import annotations
 
 import hashlib
-import sys
 import urllib.request
 import zipfile
 from dataclasses import dataclass
@@ -90,4 +89,4 @@ def main(directory: Path = RAW_DIR) -> None:
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    main()
