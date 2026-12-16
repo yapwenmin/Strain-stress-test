@@ -39,18 +39,3 @@ jobs:
           python scripts/02_run_benchmark.py --limit 3
           --methods gfn2-xtb mmff94 uff
           --processed /tmp/processed --output /tmp/benchmark.parquet
-
-  web:
-    runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: web
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-          cache: npm
-          cache-dependency-path: web/package-lock.json
-      - run: npm ci
-      - run: npm run build
