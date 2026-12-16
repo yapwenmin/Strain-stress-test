@@ -76,13 +76,30 @@ def _line_style(key: str) -> dict[str, Any]:
     }
 
 
+def _spread(positions: list[float], gap: float) -> list[float]:
+    """Move ascending positions at least ``gap`` apart, each group staying centred."""
+    groups: list[list[float]] = []
+    for position in positions:
+        groups.append([position])
+        while len(groups) > 1:
+            (below, above) = groups[-2:]
+            reach = (len(below) + len(above)) / 2 * gap
+            if float(np.mean(above)) - float(np.mean(below)) >= reach:
+                break
+            groups[-2:] = [below + above]
+    return [
+        float(np.mean(group)) + (i - (len(group) - 1) / 2) * gap
+        for group in groups
+        for i in range(len(group))
+    ]
+
+
 def _label_ends(ax: Axes, ends: list[tuple[float, str]], x: float, gap: float = 0.055) -> None:
-    """Name each line at its right end, nudged apart on a log axis."""
+    """Name each line at its right end, kept apart on a log axis."""
     low, high = np.log10(ax.get_ylim())
-    placed = -np.inf
-    for value, text in sorted(ends):
-        position = max((np.log10(value) - low) / (high - low), placed + gap)
-        placed = position
+    ends = sorted(ends)
+    heights = [float((np.log10(value) - low) / (high - low)) for value, _ in ends]
+    for position, (_, text) in zip(_spread(heights, gap), ends, strict=True):
         ax.annotate(
             text,
             xy=(x, position),
