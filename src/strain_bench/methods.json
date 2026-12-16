@@ -1,0 +1,85 @@
+{
+  "aimnet2": {
+    "label": "AIMNet2",
+    "kind": "Machine-learning potential",
+    "env": "aimnet",
+    "package": "aimnet",
+    "licence": "MIT",
+    "colour": "#2f8fe8",
+    "colour_dark": "#2e99fe",
+    "dash": [],
+    "marker": "o"
+  },
+  "mace-off23": {
+    "label": "MACE-OFF23 (M)",
+    "kind": "Machine-learning potential",
+    "env": "mace",
+    "package": "mace-torch",
+    "licence": "Academic Software License, non-commercial",
+    "colour": "#00a383",
+    "colour_dark": "#319877",
+    "dash": [
+      8,
+      3
+    ],
+    "marker": "s"
+  },
+  "ani2x": {
+    "label": "ANI-2x",
+    "kind": "Machine-learning potential",
+    "env": "ani",
+    "package": "torchani",
+    "licence": "MIT",
+    "colour": "#b83a10",
+    "colour_dark": "#b7371d",
+    "dash": [
+      4,
+      2
+    ],
+    "marker": "^"
+  },
+  "gfn2-xtb": {
+    "label": "GFN2-xTB",
+    "kind": "Semiempirical",
+    "env": "core",
+    "package": "tblite",
+    "licence": "LGPL-3.0-or-later",
+    "colour": "#e77fb5",
+    "colour_dark": "#d379ac",
+    "dash": [
+      8,
+      3,
+      2,
+      3
+    ],
+    "marker": "D"
+  },
+  "mmff94": {
+    "label": "MMFF94",
+    "kind": "Classical force field",
+    "env": "core",
+    "package": "rdkit",
+    "licence": "BSD-3-Clause",
+    "colour": "#5a35c8",
+    "colour_dark": "#744bf3",
+    "dash": [
+      2,
+      2
+    ],
+    "marker": "v"
+  },
+  "uff": {
+    "label": "UFF",
+    "kind": "Classical force field",
+    "env": "core",
+    "package": "rdkit",
+    "licence": "BSD-3-Clause",
+    "colour": "#c79400",
+    "colour_dark": "#bc8c2e",
+    "dash": [
+      1,
+      3
+    ],
+    "marker": "P"
+  }
+}

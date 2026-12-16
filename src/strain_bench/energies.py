@@ -23,6 +23,11 @@ def hartree_to_kcal(energy: ArrayLike) -> FloatArray:
     return np.asarray(energy, dtype=np.float64) * KCAL_PER_MOL_PER_HARTREE
 
 
+def hartree_to_ev(energy: ArrayLike) -> FloatArray:
+    """Convert Hartree to eV."""
+    return np.asarray(energy, dtype=np.float64) * EV_PER_HARTREE
+
+
 def ev_to_kcal(energy: ArrayLike) -> FloatArray:
     """Convert eV to kcal/mol."""
     return np.asarray(energy, dtype=np.float64) * KCAL_PER_MOL_PER_EV
