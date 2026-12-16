@@ -1,0 +1,58 @@
+cff-version: 1.2.0
+message: If you use this benchmark, please cite it together with the two datasets below.
+title: "Strain stress test: where fast molecular energy methods stop being trustworthy"
+type: software
+authors:
+  - alias: yapwenmin
+version: 0.1.0
+license: MIT
+repository-code: https://github.com/yapwenmin/Strain-stress-test
+keywords:
+  - computational chemistry
+  - machine-learning potentials
+  - strain energy
+  - benchmark
+references:
+  - type: article
+    title: "Wiggle150: Benchmarking Density Functionals and Neural Network Potentials on Highly Strained Conformers"
+    authors:
+      - {family-names: Brew, given-names: Rebecca R.}
+      - {family-names: Nelson, given-names: Ian A.}
+      - {family-names: Binayeva, given-names: Meruyert}
+      - {family-names: Nayak, given-names: Amlan S.}
+      - {family-names: Simmons, given-names: Wyatt J.}
+      - {family-names: Gair, given-names: Joseph J.}
+      - {family-names: Wagen, given-names: Corin C.}
+    journal: Journal of Chemical Theory and Computation
+    year: 2025
+    volume: 21
+    issue: 8
+    start: 3922
+    end: 3929
+    doi: 10.1021/acs.jctc.5c00015
+  - type: article
+    title: "TorsionNet: A Deep Neural Network to Rapidly Predict Small-Molecule Torsional Energy Profiles with the Accuracy of Quantum Mechanics"
+    authors:
+      - {family-names: Rai, given-names: B. K.}
+      - {family-names: Sresht, given-names: V.}
+      - {family-names: Yang, given-names: Q.}
+      - {family-names: Unwalla, given-names: R.}
+      - {family-names: Tu, given-names: M.}
+      - {family-names: Mathiowetz, given-names: A. M.}
+      - {family-names: Bakken, given-names: G. A.}
+    journal: Journal of Chemical Information and Modeling
+    year: 2022
+    volume: 62
+    issue: 4
+    start: 785
+    end: 800
+    doi: 10.1021/acs.jcim.1c01346
+  - type: article
+    title: "Efficient Long-Range Machine Learning Force Fields for Liquid and Materials Properties"
+    authors:
+      - {family-names: Weber, given-names: John L.}
+      - {family-names: Guha, given-names: Rishabh D.}
+      - {family-names: Agarwal, given-names: Garvit}
+      - {name: "and others"}
+    year: 2025
+    url: https://arxiv.org/abs/2505.06462
