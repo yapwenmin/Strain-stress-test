@@ -69,6 +69,39 @@ def _rounded(values: np.ndarray, digits: int) -> list[Any]:
     return (np.round(values, digits) + 0.0).tolist()
 
 
+def larger_side(topology: Chem.Mol, begin: int, end: int) -> list[int]:
+    """Atoms on the larger side of a bond; all reachable atoms if it is in a ring."""
+    sides = []
+    for start, blocked in ((begin, end), (end, begin)):
+        seen, queue = {start}, [start]
+        while queue:
+            current = queue.pop()
+            for neighbour in topology.GetAtomWithIdx(current).GetNeighbors():
+                index = neighbour.GetIdx()
+                if index not in seen and (current, index) != (start, blocked):
+                    seen.add(index)
+                    queue.append(index)
+        sides.append(sorted(seen))
+    return max(sides, key=len)
+
+
+def align(positions: np.ndarray, atoms: list[int], reference: int) -> np.ndarray:
+    """Superpose every geometry on one of them, using the given atoms.
+
+    The source geometries tumble freely between angles. Energies do not depend
+    on that, but an animation must show the bond turning, not the molecule.
+    """
+    target = positions[reference][atoms]
+    centre = target.mean(axis=0)
+    out = np.empty_like(positions)
+    for i, geometry in enumerate(positions):
+        part = geometry[atoms]
+        u, _, vt = np.linalg.svd((part - part.mean(axis=0)).T @ (target - centre))
+        flip = np.diag([1.0, 1.0, np.sign(np.linalg.det(u @ vt))])
+        out[i] = (geometry - part.mean(axis=0)) @ (u @ flip @ vt) + centre
+    return out
+
+
 def molecule_payload(
     molecule: MoleculeSet, energies: pd.DataFrame, order: list[str]
 ) -> dict[str, Any]:
@@ -82,7 +115,9 @@ def molecule_payload(
     angles = molecule.torsion_angle[wrap].copy()
     angles[0] -= 360
     strain = estimate_strain(molecule.topology, molecule.positions, molecule.reference_index)
-    centred = molecule.positions - molecule.positions.mean(axis=(0, 1))
+    fixed = larger_side(molecule.topology, *molecule.torsion_atoms[1:3])
+    aligned = align(molecule.positions, fixed, molecule.reference_index)
+    centred = aligned - aligned.mean(axis=(0, 1))
     wide = energies.pivot(index="conformer", columns="method", values="energy")
     wide = wide.loc[list(molecule.conformers)]
     return {
