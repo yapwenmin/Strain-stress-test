@@ -1,0 +1,18 @@
+# Environments and caches
+.envs/
+.venv/
+__pycache__/
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+
+# Raw and intermediate data belong to their publishers; rebuild with scripts/
+data/raw/
+data/processed/
+
+# Web
+web/node_modules/
+web/dist/
+web/*.tsbuildinfo
