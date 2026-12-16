@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import argparse
 import os
+import shutil
 import subprocess
 import sys
 from pathlib import Path
@@ -19,10 +20,13 @@ import pandas as pd
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
-from strain_bench.calculators import METHODS, load_method  # noqa: E402
+from strain_bench.calculators import METHODS, LoadedMethod, load_method  # noqa: E402
 from strain_bench.datasets import LOADERS, MoleculeSet  # noqa: E402
 from strain_bench.geometry import CLASSES, estimate_strain  # noqa: E402
 from strain_bench.runner import evaluate  # noqa: E402
+
+#: Molecules per checkpoint.
+CHUNK = 25
 
 
 def interpreter(env: str) -> str:
@@ -65,6 +69,30 @@ def geometry_table(molecules: list[MoleculeSet]) -> pd.DataFrame:
     return table
 
 
+def run_in_chunks(
+    key: str, method: LoadedMethod, molecules: list[MoleculeSet], target: Path, force: bool
+) -> None:
+    """Evaluate a dataset in checkpointed chunks, so an interrupted run resumes."""
+    checkpoints = target.with_suffix("")
+    if force and checkpoints.exists():
+        shutil.rmtree(checkpoints)
+    checkpoints.mkdir(parents=True, exist_ok=True)
+    paths = []
+    for start in range(0, len(molecules), CHUNK):
+        path = checkpoints / f"{start:04d}.parquet"
+        paths.append(path)
+        if path.exists():
+            continue
+        partial = path.with_suffix(".part")
+        evaluate(key, method, molecules[start : start + CHUNK]).to_parquet(partial, index=False)
+        partial.replace(path)
+        print(f"{key}: {min(start + CHUNK, len(molecules))}/{len(molecules)} molecules", flush=True)
+    pd.concat([pd.read_parquet(p) for p in paths], ignore_index=True).to_parquet(
+        target, index=False
+    )
+    shutil.rmtree(checkpoints)
+
+
 def work(args: argparse.Namespace) -> None:
     """Run the requested methods in this process."""
     for key in args.methods:
@@ -75,8 +103,7 @@ def work(args: argparse.Namespace) -> None:
                 print(f"{key}: {dataset} already done")
                 continue
             molecules = LOADERS[dataset](args.raw)[: args.limit]
-            target.parent.mkdir(parents=True, exist_ok=True)
-            evaluate(key, method, molecules).to_parquet(target, index=False)
+            run_in_chunks(key, method, molecules, target, args.force)
 
 
 def merge(args: argparse.Namespace) -> None:

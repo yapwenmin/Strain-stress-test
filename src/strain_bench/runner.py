@@ -81,11 +81,7 @@ def evaluate_molecule(method: LoadedMethod, molecule: MoleculeSet) -> pd.DataFra
 
 def evaluate(key: str, method: LoadedMethod, molecules: Sequence[MoleculeSet]) -> pd.DataFrame:
     """Run one method over a dataset and attach provenance columns."""
-    frames = []
-    for count, molecule in enumerate(molecules, start=1):
-        frames.append(evaluate_molecule(method, molecule))
-        if count % 25 == 0 or count == len(molecules):
-            print(f"{key}: {count}/{len(molecules)} molecules", flush=True)
+    frames = [evaluate_molecule(method, molecule) for molecule in molecules]
     return pd.concat(frames, ignore_index=True).assign(
         method=key,
         method_version=method.version,
