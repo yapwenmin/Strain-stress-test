@@ -107,10 +107,10 @@ function paintGlow(view: Viewer, canvas: HTMLCanvasElement, halos: Halo[]): void
     const at = project(halo);
     const x = at.x - box.left - window.scrollX;
     const y = at.y - box.top - window.scrollY;
-    const radius = unit * (0.6 + 0.4 * halo.amount);
+    const radius = unit * (0.55 + 0.3 * halo.amount);
     const fill = context.createRadialGradient(x, y, 0, x, y, radius);
-    fill.addColorStop(0, `rgba(${GLOW}, ${0.55 * halo.amount})`);
-    fill.addColorStop(0.5, `rgba(${GLOW}, ${0.3 * halo.amount})`);
+    fill.addColorStop(0, `rgba(${GLOW}, ${0.4 * halo.amount})`);
+    fill.addColorStop(0.5, `rgba(${GLOW}, ${0.2 * halo.amount})`);
     fill.addColorStop(1, `rgba(${GLOW}, 0)`);
     context.fillStyle = fill;
     context.fillRect(x - radius, y - radius, 2 * radius, 2 * radius);

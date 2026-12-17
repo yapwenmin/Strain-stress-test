@@ -5,7 +5,7 @@ import type { PointerEvent } from "react";
 import type { Method, Scan } from "../data/types";
 import { useDarkMode, useWidth } from "../hooks";
 
-const MARGIN = { top: 14, right: 14, bottom: 44, left: 48 };
+const MARGIN = { top: 14, right: 14, bottom: 48, left: 54 };
 
 interface Props {
   scan: Scan | null;
@@ -21,7 +21,7 @@ interface Props {
 export function EnergyPlot({ scan, methods, hidden, focus, angle, frame, onChange }: Props) {
   const [ref, width] = useWidth<HTMLDivElement>();
   const dark = useDarkMode();
-  const height = width < 480 ? 270 : 340;
+  const height = width < 480 ? 290 : 380;
   const innerWidth = Math.max(0, width - MARGIN.left - MARGIN.right);
   const innerHeight = height - MARGIN.top - MARGIN.bottom;
   const shown = methods.filter((m) => !hidden.has(m.key));
@@ -55,7 +55,7 @@ export function EnergyPlot({ scan, methods, hidden, focus, angle, frame, onChang
             {y.ticks(5).map((tick) => (
               <g key={tick} transform={`translate(0,${y(tick)})`}>
                 <line x2={innerWidth} stroke="var(--color-rule)" />
-                <text x={-10} dy="0.32em" textAnchor="end" fontSize={13} fill="var(--color-muted)">
+                <text x={-10} dy="0.32em" textAnchor="end" fontSize={14} fill="var(--color-muted)">
                   {tick}
                 </text>
               </g>
@@ -66,7 +66,7 @@ export function EnergyPlot({ scan, methods, hidden, focus, angle, frame, onChang
                 x={x(tick)}
                 y={innerHeight + 20}
                 textAnchor={tick === 180 ? "end" : "middle"}
-                fontSize={13}
+                fontSize={14}
                 fill="var(--color-muted)"
               >
                 {tick}
@@ -74,18 +74,18 @@ export function EnergyPlot({ scan, methods, hidden, focus, angle, frame, onChang
             ))}
             <text
               x={innerWidth / 2}
-              y={innerHeight + 39}
+              y={innerHeight + 43}
               textAnchor="middle"
-              fontSize={13}
-              fill="var(--color-muted)"
+              fontSize={14}
+              fill="var(--color-ink)"
             >
-              Dihedral angle (degrees)
+              Dihedral angle (°)
             </text>
             <text
-              transform={`translate(-36,${innerHeight / 2}) rotate(-90)`}
+              transform={`translate(-41,${innerHeight / 2}) rotate(-90)`}
               textAnchor="middle"
-              fontSize={13}
-              fill="var(--color-muted)"
+              fontSize={14}
+              fill="var(--color-ink)"
             >
               Energy (kcal/mol)
             </text>
@@ -96,7 +96,7 @@ export function EnergyPlot({ scan, methods, hidden, focus, angle, frame, onChang
                 x={(_, i) => x(scan.angles[i]!)}
                 y={(v) => y(v)}
                 stroke={dark ? m.colourDark : m.colour}
-                strokeWidth={focus === m.key ? 3.5 : 2}
+                strokeWidth={focus === m.key ? 4 : 2.5}
                 opacity={faded(m.key)}
                 strokeDasharray={m.dash.join(" ")}
                 strokeLinejoin="round"
@@ -107,7 +107,7 @@ export function EnergyPlot({ scan, methods, hidden, focus, angle, frame, onChang
               x={(_, i) => x(scan.angles[i]!)}
               y={(v) => y(v)}
               stroke="var(--color-ink)"
-              strokeWidth={3.5}
+              strokeWidth={4}
               strokeLinejoin="round"
             />
             <line

@@ -103,7 +103,7 @@ export function App() {
       </header>
 
       <main>
-        <section ref={stage} className="mx-auto grid max-w-310 lg:grid-cols-2 lg:px-8" aria-label="Torsion explorer">
+        <section ref={stage} className="mx-auto grid max-w-310 lg:grid-cols-[2fr_3fr] lg:px-8" aria-label="Torsion explorer">
           <div className="flex flex-col bg-stage lg:rounded-l-xl lg:overflow-hidden">
             <div className="h-[42vh] min-h-64 lg:h-auto lg:flex-1">
               <MoleculeViewer
@@ -138,6 +138,7 @@ export function App() {
               methods={index?.methods ?? []}
               hidden={hidden}
               frame={frame}
+              angle={angle}
               onToggle={toggle}
               onFocus={setFocus}
             />
