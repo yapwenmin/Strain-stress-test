@@ -14,10 +14,11 @@ interface Props {
   hidden: ReadonlySet<string>;
   frame: number;
   onToggle: (key: string) => void;
+  onFocus: (key: string | null) => void;
 }
 
 /** Energy and error of every method at the current angle. Rows switch lines on and off. */
-export function Readout({ scan, methods, hidden, frame, onToggle }: Props) {
+export function Readout({ scan, methods, hidden, frame, onToggle, onFocus }: Props) {
   const reference = scan?.reference[frame] ?? 0;
   return (
     <div>
@@ -50,6 +51,10 @@ export function Readout({ scan, methods, hidden, frame, onToggle }: Props) {
                 aria-pressed={!off}
                 title={off ? `Show ${m.label}` : `Hide ${m.label}`}
                 onClick={() => onToggle(m.key)}
+                onPointerEnter={(event) => event.pointerType === "mouse" && onFocus(m.key)}
+                onPointerLeave={() => onFocus(null)}
+                onFocus={(event) => event.target.matches(":focus-visible") && onFocus(m.key)}
+                onBlur={() => onFocus(null)}
                 className={`flex min-h-11 w-full items-center gap-3 border-b border-rule text-left hover:bg-panel ${off ? "opacity-50" : ""}`}
               >
                 <Swatch method={m} />
@@ -57,7 +62,7 @@ export function Readout({ scan, methods, hidden, frame, onToggle }: Props) {
                 <span className="tabular-nums">{oneDecimal(energy)}</span>
                 <span className={`w-28 rounded px-2 py-1 text-right text-sm tabular-nums ${tone}`}>
                   {size >= BAD ? "far off " : size >= WARN ? "off " : ""}
-                  {error >= 0 ? "+" : "−"}
+                  {Math.round(size * 10) === 0 ? "±" : error > 0 ? "+" : "−"}
                   {size.toFixed(1)}
                 </span>
               </button>

@@ -23,6 +23,7 @@ export function App() {
   const [angle, setAngle] = useState(180);
   const [playing, setPlaying] = useState(false);
   const [hidden, setHidden] = useState<ReadonlySet<string>>(new Set());
+  const [focus, setFocus] = useState<string | null>(null);
   const reducedMotion = useReducedMotion();
   const stage = useRef<HTMLElement>(null);
 
@@ -108,13 +109,12 @@ export function App() {
               <MoleculeViewer
                 scan={scan}
                 angle={angle}
-                label={`3D structure of ${entry?.smiles ?? "the molecule"}, atoms brighter where strained`}
+                label={`3D structure of ${entry?.smiles ?? "the molecule"}, with a glow on strained atoms`}
               />
             </div>
-            <p className="flex items-center gap-3 bg-stage px-4 pb-1 text-sm text-[#b4bfd1] sm:px-6">
-              relaxed
-              <span className="h-2 w-24 rounded-full bg-linear-to-r from-[#687892] via-[#f07832] to-[#ffe282]" />
-              strained
+            <p className="flex items-center gap-2 bg-stage px-4 pb-1 text-sm text-[#b4bfd1] sm:px-6">
+              <span className="size-4 flex-none rounded-full bg-radial from-strain to-transparent" />
+              Glow marks strained atoms
             </p>
             <TorsionSlider
               angle={angle}
@@ -128,6 +128,7 @@ export function App() {
               scan={scan}
               methods={index?.methods ?? []}
               hidden={hidden}
+              focus={focus}
               angle={angle}
               frame={frame}
               onChange={moveTo}
@@ -138,9 +139,10 @@ export function App() {
               hidden={hidden}
               frame={frame}
               onToggle={toggle}
+              onFocus={setFocus}
             />
             <p className="pt-2 text-sm text-muted">
-              Energies in kcal/mol. Select a method to hide its line.
+              Energies in kcal/mol. Point at a method to pick out its line, or select it to hide it.
             </p>
           </div>
         </section>
@@ -190,9 +192,16 @@ export function App() {
         <p className="max-w-3xl">
           Reference energies are {index?.referenceLevel ?? "DLPNO-CCSD(T)/CBS"}. Every curve was
           computed in advance on a 15 degree grid; the molecule is interpolated between grid points
-          for display. Atom brightness is an estimate from bond lengths, angles and dihedrals, and
+          for display. The glow is an estimate from bond lengths, angles and dihedrals, and
           does not include contacts between atoms that are not bonded. Times are for one energy of
           a 30 to 41 atom molecule on a laptop CPU.
+        </p>
+        <p className="mt-3 max-w-3xl">
+          Data: <a className="underline" href="https://doi.org/10.1021/acs.jcim.1c01346">TorsionNet-500</a>{" "}
+          and <a className="underline" href="https://doi.org/10.1021/acs.jctc.5c00015">Wiggle150</a>.
+          Results derived from Wiggle150 are under{" "}
+          <a className="underline" href="https://creativecommons.org/licenses/by-nc/4.0/">CC BY-NC 4.0</a>.
+          MACE-OFF23 is used under its academic, non-commercial licence.
         </p>
         <p className="mt-3">
           <a className="text-ink underline underline-offset-4" href={REPOSITORY}>

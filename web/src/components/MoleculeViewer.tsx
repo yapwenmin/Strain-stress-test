@@ -6,27 +6,19 @@ type Library = typeof import("3dmol");
 type Viewer = ReturnType<Library["createViewer"]>;
 
 const STAGE = "#101a2b";
-/** Strain at which an atom reaches full brightness, kcal/mol. */
+/** Strain at which an atom glows at full strength, kcal/mol. */
 const FULL_STRAIN = 1.5;
-const RAMP: [number, [number, number, number]][] = [
-  [0, [104, 120, 146]],
-  [0.5, [240, 120, 50]],
-  [1, [255, 226, 130]],
-];
-
-function strainColour(value: number): string {
-  const t = Math.min(1, Math.max(0, value / FULL_STRAIN));
-  const upper = Math.max(1, RAMP.findIndex(([stop]) => stop >= t));
-  const [t0, c0] = RAMP[upper - 1]!;
-  const [t1, c1] = RAMP[upper]!;
-  const f = (t - t0) / (t1 - t0);
-  const hex = c0.map((v, i) =>
-    Math.round(v + (c1[i]! - v) * f)
-      .toString(16)
-      .padStart(2, "0"),
-  );
-  return `#${hex.join("")}`;
-}
+const GLOW = "255, 177, 59";
+/** Usual element colours, lightened where needed to read on the dark stage. */
+const ELEMENTS: Record<string, string> = {
+  H: "#e4e8ef",
+  C: "#8d98aa",
+  N: "#4f7dff",
+  O: "#f0524f",
+  F: "#7fd66b",
+  S: "#f2cf3d",
+  Cl: "#3fbf5a",
+};
 
 /** Pixels kept free around the outermost atom centres. */
 const MARGIN = 36;
@@ -80,17 +72,64 @@ function fit(view: Viewer, element: HTMLElement, positions: number[][]): void {
   }
 }
 
+interface Halo {
+  x: number;
+  y: number;
+  z: number;
+  /** From 0 (relaxed) to 1 (fully strained). */
+  amount: number;
+}
+
+/** Paint a soft halo over every strained atom, following the current view. */
+function paintGlow(view: Viewer, canvas: HTMLCanvasElement, halos: Halo[]): void {
+  const context = canvas.getContext("2d");
+  if (!context) return;
+  const ratio = window.devicePixelRatio || 1;
+  const box = canvas.getBoundingClientRect();
+  canvas.width = box.width * ratio;
+  canvas.height = box.height * ratio;
+  context.setTransform(ratio, 0, 0, ratio, 0, 0);
+  const project = (point: { x: number; y: number; z: number }) =>
+    view.modelToScreen(point) as unknown as { x: number; y: number };
+  // Pixels per angstrom: the longest of the three projected unit axes.
+  const origin = project({ x: 0, y: 0, z: 0 });
+  const unit = Math.max(
+    ...[
+      { x: 1, y: 0, z: 0 },
+      { x: 0, y: 1, z: 0 },
+      { x: 0, y: 0, z: 1 },
+    ].map((axis) => {
+      const end = project(axis);
+      return Math.hypot(end.x - origin.x, end.y - origin.y);
+    }),
+  );
+  for (const halo of halos) {
+    const at = project(halo);
+    const x = at.x - box.left - window.scrollX;
+    const y = at.y - box.top - window.scrollY;
+    const radius = unit * (0.6 + 0.4 * halo.amount);
+    const fill = context.createRadialGradient(x, y, 0, x, y, radius);
+    fill.addColorStop(0, `rgba(${GLOW}, ${0.55 * halo.amount})`);
+    fill.addColorStop(0.5, `rgba(${GLOW}, ${0.3 * halo.amount})`);
+    fill.addColorStop(1, `rgba(${GLOW}, 0)`);
+    context.fillStyle = fill;
+    context.fillRect(x - radius, y - radius, 2 * radius, 2 * radius);
+  }
+}
+
 interface Props {
   scan: Scan | null;
   angle: number;
   label: string;
 }
 
-/** Ball-and-stick view of the twisted molecule, atoms coloured by estimated strain. */
+/** Ball-and-stick view of the twisted molecule, with a glow on strained atoms. */
 export function MoleculeViewer({ scan, angle, label }: Props) {
   const host = useRef<HTMLDivElement>(null);
   const viewer = useRef<Viewer | null>(null);
   const framed = useRef<number[][] | null>(null);
+  const glow = useRef<HTMLCanvasElement>(null);
+  const halos = useRef<Halo[]>([]);
   const positions = useMemo(() => (scan ? orient(scan.positions) : null), [scan]);
   const [ready, setReady] = useState(false);
   const [failed, setFailed] = useState(false);
@@ -102,6 +141,11 @@ export function MoleculeViewer({ scan, angle, label }: Props) {
       .then((module) => {
         if (cancelled || !element) return;
         viewer.current = module.createViewer(element, { backgroundColor: STAGE, antialias: true });
+        viewer.current.setViewChangeCallback(() => {
+          if (viewer.current && glow.current) {
+            paintGlow(viewer.current, glow.current, halos.current);
+          }
+        });
         setReady(true);
       })
       .catch(() => setFailed(true));
@@ -113,6 +157,7 @@ export function MoleculeViewer({ scan, angle, label }: Props) {
       if (viewer.current && element && framed.current) {
         fit(viewer.current, element, framed.current);
         viewer.current.render();
+        if (glow.current) paintGlow(viewer.current, glow.current, halos.current);
       }
     });
     if (element) observer.observe(element);
@@ -134,12 +179,14 @@ export function MoleculeViewer({ scan, angle, label }: Props) {
     const xyz = blend(positions, scan.angles, angle);
     const strain = blend(scan.atomStrain, scan.angles, angle);
     const bonded: number[][] = scan.elements.map(() => []);
-    for (const [a, b] of scan.bonds) {
+    const orders: number[][] = scan.elements.map(() => []);
+    for (const [a, b, order] of scan.bonds) {
       bonded[a]!.push(b);
+      orders[a]!.push(order);
       bonded[b]!.push(a);
+      orders[b]!.push(order);
     }
     view.removeAllModels();
-    view.removeAllLabels();
     const model = view.addModel();
     model.addAtoms(
       scan.elements.map((elem, i) => ({
@@ -149,41 +196,40 @@ export function MoleculeViewer({ scan, angle, label }: Props) {
         z: xyz[3 * i + 2]!,
         serial: i,
         bonds: bonded[i]!,
-        bondOrder: bonded[i]!.map(() => 1),
+        bondOrder: orders[i]!,
       })),
     );
     scan.elements.forEach((elem, i) => {
-      const color = strainColour(strain[i]!);
+      const color = ELEMENTS[elem] ?? "#d48cff";
       const hydrogen = elem === "H";
       view.setStyle(
         { serial: i },
         {
-          sphere: { radius: hydrogen ? 0.2 : 0.38, color },
-          stick: { radius: hydrogen ? 0.07 : 0.12, color },
+          sphere: { radius: hydrogen ? 0.17 : 0.3, color },
+          stick: { radius: hydrogen ? 0.065 : 0.09, color },
         },
       );
-      if (elem !== "H" && elem !== "C") {
-        view.addLabel(elem, {
-          position: { x: xyz[3 * i]!, y: xyz[3 * i + 1]!, z: xyz[3 * i + 2]! },
-          fontSize: 13,
-          fontColor: "#0b1220",
-          backgroundOpacity: 0,
-          alignment: "center",
-          inFront: true,
-        } as never);
-      }
     });
     if (framed.current !== positions && host.current) {
       framed.current = positions;
       view.setView([0, 0, 0, 0, 0, 0, 0, 1]);
       fit(view, host.current, positions);
     }
+    // Faint values are left out: they would only haze the whole molecule.
+    halos.current = strain.flatMap((value, i) => {
+      const amount = Math.min(1, value / FULL_STRAIN);
+      return amount > 0.15
+        ? [{ x: xyz[3 * i]!, y: xyz[3 * i + 1]!, z: xyz[3 * i + 2]!, amount }]
+        : [];
+    });
     view.render();
+    if (glow.current) paintGlow(view, glow.current, halos.current);
   }, [ready, scan, positions, angle]);
 
   return (
     <div className="relative h-full w-full overflow-hidden bg-stage">
       <div ref={host} className="absolute inset-0" role="img" aria-label={label} />
+      <canvas ref={glow} className="pointer-events-none absolute inset-0 h-full w-full" />
       {failed && (
         <p className="absolute inset-0 grid place-items-center p-6 text-center text-[#c3ccdb]">
           The 3D view could not start in this browser. The energy plot still works.

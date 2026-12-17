@@ -120,13 +120,16 @@ def molecule_payload(
     centred = aligned - aligned.mean(axis=(0, 1))
     wide = energies.pivot(index="conformer", columns="method", values="energy")
     wide = wide.loc[list(molecule.conformers)]
+    # Aromatic bonds become alternating single and double bonds, so they can be drawn.
+    drawn = Chem.Mol(molecule.topology)
+    Chem.Kekulize(drawn, clearAromaticFlags=True)
     return {
         "id": molecule.molecule,
         "smiles": molecule.smiles,
         "elements": [atom.GetSymbol() for atom in molecule.topology.GetAtoms()],
         "bonds": [
-            [b.GetBeginAtomIdx(), b.GetEndAtomIdx(), b.GetBondTypeAsDouble()]
-            for b in molecule.topology.GetBonds()
+            [b.GetBeginAtomIdx(), b.GetEndAtomIdx(), int(b.GetBondTypeAsDouble())]
+            for b in drawn.GetBonds()
         ],
         "torsion": list(molecule.torsion_atoms),
         "angles": _rounded(angles, 0),

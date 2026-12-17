@@ -11,13 +11,14 @@ interface Props {
   scan: Scan | null;
   methods: Method[];
   hidden: ReadonlySet<string>;
+  focus: string | null;
   angle: number;
   frame: number;
   onChange: (angle: number) => void;
 }
 
 /** Energy against dihedral angle. The marker follows the slider and can be dragged. */
-export function EnergyPlot({ scan, methods, hidden, angle, frame, onChange }: Props) {
+export function EnergyPlot({ scan, methods, hidden, focus, angle, frame, onChange }: Props) {
   const [ref, width] = useWidth<HTMLDivElement>();
   const dark = useDarkMode();
   const height = width < 480 ? 270 : 340;
@@ -31,6 +32,9 @@ export function EnergyPlot({ scan, methods, hidden, angle, frame, onChange }: Pr
     nice: true,
   });
   const x = scaleLinear<number>({ domain: [-180, 180], range: [0, innerWidth] });
+
+  const faded = (key: string) =>
+    focus !== null && focus !== key && !hidden.has(focus) ? 0.15 : 1;
 
   const drag = (event: PointerEvent<SVGRectElement>) => {
     if (event.type === "pointermove" && event.buttons === 0) return;
@@ -92,7 +96,8 @@ export function EnergyPlot({ scan, methods, hidden, angle, frame, onChange }: Pr
                 x={(_, i) => x(scan.angles[i]!)}
                 y={(v) => y(v)}
                 stroke={dark ? m.colourDark : m.colour}
-                strokeWidth={2}
+                strokeWidth={focus === m.key ? 3.5 : 2}
+                opacity={faded(m.key)}
                 strokeDasharray={m.dash.join(" ")}
                 strokeLinejoin="round"
               />
@@ -118,6 +123,7 @@ export function EnergyPlot({ scan, methods, hidden, angle, frame, onChange }: Pr
                 cx={x(scan.angles[frame]!)}
                 cy={y(scan.methods[m.key]![frame]!)}
                 r={4.5}
+                opacity={faded(m.key)}
                 fill={dark ? m.colourDark : m.colour}
                 stroke="var(--color-page)"
                 strokeWidth={2}

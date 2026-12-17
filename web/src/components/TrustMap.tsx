@@ -39,7 +39,7 @@ export function TrustMap({ index }: { index: Index }) {
   const dark = useDarkMode();
   const narrow = width < 560;
   const height = narrow ? 380 : 460;
-  const margin = { top: 16, right: narrow ? 112 : 130, bottom: 48, left: 48 };
+  const margin = { top: 16, right: narrow ? 118 : 130, bottom: 48, left: 48 };
   const innerWidth = Math.max(0, width - margin.left - margin.right);
   const innerHeight = height - margin.top - margin.bottom;
   const maes = index.trustMap.map((p) => p.mae);
@@ -150,7 +150,7 @@ export function TrustMap({ index }: { index: Index }) {
                   </g>
                 ))}
                 <text
-                  x={innerWidth + 12}
+                  x={innerWidth + (narrow ? 8 : 12)}
                   y={labels[i]}
                   dy="0.32em"
                   fontSize={narrow ? 13 : 14}

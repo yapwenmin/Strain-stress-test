@@ -36,7 +36,7 @@ export function ResultsTable({ index }: { index: Index }) {
                 <span className="hidden sm:block">
                   <Swatch method={m} />
                 </span>
-                {m.label}
+                <span className="sm:whitespace-nowrap">{m.label}</span>
               </span>
             </th>
             {cell("torsionnet500", m.key)}
