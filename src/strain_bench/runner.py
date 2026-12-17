@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import os
 import platform
+import sys
 import time
 from collections.abc import Sequence
 
@@ -20,13 +21,13 @@ from strain_bench.energies import ev_to_kcal, relative_energies
 def hardware_description() -> str:
     """CPU name and logical core count, recorded next to every timing."""
     name = platform.processor()
-    if platform.system() == "Windows":
+    if sys.platform == "win32":
         import winreg
 
         key = r"HARDWARE\DESCRIPTION\System\CentralProcessor\0"
         with winreg.OpenKey(winreg.HKEY_LOCAL_MACHINE, key) as handle:
             name = str(winreg.QueryValueEx(handle, "ProcessorNameString")[0]).strip()
-    elif platform.system() == "Linux":
+    elif sys.platform == "linux":
         with open("/proc/cpuinfo", encoding="utf-8") as handle:
             models = [line.split(":", 1)[1].strip() for line in handle if "model name" in line]
         name = models[0] if models else name

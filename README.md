@@ -48,6 +48,8 @@ python scripts/01_fetch_data.py
 python scripts/02_run_benchmark.py && python scripts/03_analyse.py
 ```
 
+On a minimal Debian or Ubuntu, GFN2-xTB also needs the system package `libgomp1`.
+
 On Windows, replace the first line with `conda env create -p .envs/core -f requirements/core-windows.yml`, activate that environment, and run `pip install -e . --no-deps`.
 
 The second command creates a separate environment for each machine-learning potential, because their dependencies conflict. The full run takes a few hours on a laptop CPU and resumes if interrupted.
